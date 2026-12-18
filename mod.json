@@ -1,0 +1,13 @@
+{
+    "geode": "v6.0.0",
+    "gd": {
+        "win": "2.2091",
+        "android": "2.2091"
+    },
+    "id": "omarstudios.neo-gdps-switcher",
+    "name": "Neo GDPS Switcher",
+    "version": "v0.1.0",
+    "developer": "Omar Studios",
+    "description": "Independent Geometry Dash server switcher.",
+    "early-load": true
+}

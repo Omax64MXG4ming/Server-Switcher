@@ -106,20 +106,6 @@ std::string ServerManager::createID(
 }
 
 geode::Result<> ServerManager::persist() {
-    for (auto const& server : m_servers) {
-        auto result =
-            neo::storage::ServerStorage::ensureProfile(
-                server.id
-            );
-
-        if (result.isErr()) {
-            return Err(
-                "Profile directory failed: {}",
-                result.unwrapErr()
-            );
-        }
-    }
-
     return neo::storage::ServerStorage::save({
         m_servers,
         m_activeServer

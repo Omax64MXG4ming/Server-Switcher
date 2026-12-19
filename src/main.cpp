@@ -1,29 +1,20 @@
 #include <Geode/Geode.hpp>
 #include <Geode/modify/MenuLayer.hpp>
 
-#include "server/ServerManager.hpp"
+#include "ui/ServerSwitcherLayer.hpp"
 
 using namespace geode::prelude;
 
-$on_mod(Loaded) {
-    neo::server::ServerManager::get().initialize();
-
-    log::info("Neo GDPS Switcher initialized!");
-}
-
-class $modify(
-    NeoGDPSMenuLayer,
-    MenuLayer
-) {
+class $modify(NeoGDPSwitcherMenuLayer, MenuLayer) {
     bool init() {
         if (!MenuLayer::init()) {
             return false;
         }
 
-        auto menu = this->getChildByID("bottom-menu");
+        auto bottomMenu = this->getChildByID("bottom-menu");
 
-        if (!menu) {
-            log::warn("Could not find bottom-menu");
+        if (!bottomMenu) {
+            log::warn("[NeoGDPSwitcher] bottom-menu not found");
             return true;
         }
 
@@ -31,55 +22,25 @@ class $modify(
             "GJ_likeBtn_001.png"
         );
 
-        if (!sprite) {
-            log::warn("Could not create switcher button sprite");
-            return true;
-        }
-
         auto button = CCMenuItemSpriteExtra::create(
             sprite,
             this,
-            menu_selector(
-                NeoGDPSMenuLayer::onNeoGDPSSwitcher
-            )
+            menu_selector(NeoGDPSwitcherMenuLayer::onOpenSwitcher)
         );
-
-        if (!button) {
-            return true;
-        }
 
         button->setID("neo-gdps-switcher-button"_spr);
 
-        menu->addChild(button);
-        menu->updateLayout();
+        bottomMenu->addChild(button);
+        bottomMenu->updateLayout();
 
         return true;
     }
 
-    void onNeoGDPSSwitcher(CCObject*) {
-        auto& manager =
-            neo::server::ServerManager::get();
+    void onOpenSwitcher(CCObject*) {
+        auto popup = ServerSwitcherLayer::create();
 
-        std::string message;
-
-        message += "Saved server profiles:\n\n";
-
-        for (auto const& server : manager.getServers()) {
-            message += server.name;
-
-            if (server.id == manager.getActiveServerID()) {
-                message += "  <cg>[ACTIVE]</c>";
-            }
-
-            message += "\n";
-            message += server.databaseURL;
-            message += "\n\n";
+        if (popup) {
+            popup->show();
         }
-
-        FLAlertLayer::create(
-            "Neo GDPS Switcher",
-            message,
-            "OK"
-        )->show();
     }
 };

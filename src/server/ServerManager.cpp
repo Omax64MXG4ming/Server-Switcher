@@ -287,23 +287,12 @@ geode::Result<> ServerManager::updateServer(
     return persist();
 }
 
-asp::fs::Path ServerManager::getActiveProfileDirectory() const {
-    auto const* server = getActiveServer();
-
-    if (!server || server->isBuiltin) {
-        return {};
-    }
-
-    return neo::storage::ServerStorage::getProfileDirectory(
-        server->id
-    );
- }
 
 asp::fs::Path ServerManager::getActiveGameManagerPath() const {
     return neo::storage::ServerStorage::getGameManagerPath(
         m_activeServer
     );
- }
+}
 
 asp::fs::Path ServerManager::getActiveLocalLevelsPath() const {
     return neo::storage::ServerStorage::getLocalLevelsPath(

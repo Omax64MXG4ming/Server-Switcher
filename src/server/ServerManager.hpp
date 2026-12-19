@@ -30,6 +30,8 @@ public:
 
     const std::vector<ServerProfile>& getServers() const;
 
+    asp::fs::Path getActiveProfileDirectory() const;
+
     const ServerProfile* getActiveServer() const;
 
     const ServerProfile* findServer(

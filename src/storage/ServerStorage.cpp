@@ -1,6 +1,5 @@
 #include "ServerStorage.hpp"
 
-#include <Geode/Geode.hpp>
 using namespace geode::prelude;
 
 namespace neo::storage {
@@ -17,6 +16,18 @@ asp::fs::Path ServerStorage::getProfileDirectory(
     const std::string& id
 ) {
     return getProfilesDirectory() / id;
+}
+
+asp::fs::Path ServerStorage::getGameManagerPath(
+    const std::string& id
+) {
+    return getProfileDirectory(id) / "CCGameManager.dat";
+}
+
+asp::fs::Path ServerStorage::getLocalLevelsPath(
+    const std::string& id
+) {
+    return getProfileDirectory(id) / "CCLocalLevels.dat";
 }
 
 }

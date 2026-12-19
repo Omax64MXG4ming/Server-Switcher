@@ -30,9 +30,6 @@ public:
 
     const std::vector<ServerProfile>& getServers() const;
 
-    asp::fs::Path getActiveGameManagerPath() const;
-    asp::fs::Path getActiveLocalLevelsPath() const;
-
     const ServerProfile* getActiveServer() const;
 
     const ServerProfile* findServer(
@@ -41,16 +38,21 @@ public:
 
     const std::string& getActiveServerID() const;
 
+    // Active profile paths
+    asp::fs::Path getActiveGameManagerPath() const;
+    asp::fs::Path getActiveLocalLevelsPath() const;
+
+    // Server management
     geode::Result<> addServer(
         const std::string& name,
         const std::string& databaseURL
     );
 
-geode::Result<> updateServer(
-    const std::string& id,
-    const std::string& name,
-    const std::string& databaseURL
-);
+    geode::Result<> updateServer(
+        const std::string& id,
+        const std::string& name,
+        const std::string& databaseURL
+    );
 
     geode::Result<> setActiveServer(
         const std::string& id

@@ -1,20 +1,20 @@
 name: Build Neo GDPS Switcher
 
 on:
+  workflow_dispatch:
   push:
     branches:
       - main
   pull_request:
     branches:
       - main
-  workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
   build:
-    name: Build (${{ matrix.platform }})
+    name: Build ${{ matrix.platform }}
     runs-on: ${{ matrix.os }}
 
     strategy:
@@ -23,6 +23,7 @@ jobs:
         include:
           - platform: Windows
             os: windows-latest
+
           - platform: Android
             os: ubuntu-latest
 
@@ -35,7 +36,7 @@ jobs:
       - name: Setup Geode SDK
         uses: geode-sdk/cli@main
         with:
-          version: v3.3.0
+          version: v6.0.0
 
       - name: Configure CMake
         run: geode sdk install
@@ -43,7 +44,7 @@ jobs:
       - name: Build mod
         run: geode build
 
-      - name: Upload Geode package
+      - name: Upload Geode artifact
         uses: actions/upload-artifact@v4
         with:
           name: Neo-GDPS-Switcher-${{ matrix.platform }}

@@ -228,4 +228,46 @@ geode::Result<> ServerManager::removeServer(
     return Ok();
 }
 
+geode::Result<> ServerManager::updateServer(
+    const std::string& id,
+    const std::string& name,
+    const std::string& databaseURL
+) {
+    auto it = std::find_if(
+        m_servers.begin(),
+        m_servers.end(),
+        [&](const auto& server) {
+            return server.id == id;
+        }
+    );
+
+    if (it == m_servers.end()) {
+        return geode::Err("Server not found");
+    }
+
+    if (it->isBuiltin) {
+        return geode::Err("The Geometry Dash server cannot be edited");
+    }
+
+    if (name.empty() || databaseURL.empty()) {
+        return geode::Err("Name and URL cannot be empty");
+    }
+
+    if (
+        !databaseURL.starts_with("https://") &&
+        !databaseURL.starts_with("http://")
+    ) {
+        return geode::Err("The URL must use HTTP or HTTPS");
+    }
+
+    it->name = name;
+    it->databaseURL = databaseURL;
+
+    if (it->databaseURL.back() != '/') {
+        it->databaseURL += '/';
+    }
+
+    return persist();
+}
+
 }

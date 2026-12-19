@@ -1,4 +1,5 @@
 #include "ServerSwitcherLayer.hpp"
+#include <Geode/Geode.hpp>
 
 #include <algorithm>
 
@@ -348,6 +349,7 @@ void ServerSwitcherLayer::onDeleteServer(CCObject*) {
     )->show();
 }
 
+
 void ServerSwitcherLayer::onSwitchServer(CCObject*) {
     if (m_selectedServer.empty()) {
         FLAlertLayer::create(
@@ -355,7 +357,6 @@ void ServerSwitcherLayer::onSwitchServer(CCObject*) {
             "Select a server first.",
             "OK"
         )->show();
-
         return;
     }
 
@@ -367,27 +368,40 @@ void ServerSwitcherLayer::onSwitchServer(CCObject*) {
             "This server is already active.",
             "OK"
         )->show();
-
         return;
     }
 
-    auto result = manager.setActiveServer(m_selectedServer);
+    // Keep the selected ID even if the popup closes.
+    auto selectedID = m_selectedServer;
 
-    if (result.isErr()) {
-        FLAlertLayer::create(
-            "Switch Failed",
-            result.unwrapErr().c_str(),
-            "OK"
-        )->show();
+    createQuickPopup(
+        "Change Server",
+        "Geometry Dash must restart to load the selected server profile. Continue?",
+        "Cancel",
+        "Restart",
+        [selectedID](auto, bool confirmed) {
+            if (!confirmed) {
+                return;
+            }
 
-        return;
-    }
+            auto result =
+                neo::server::ServerManager::get().setActiveServer(selectedID);
 
-    FLAlertLayer::create(
-        "Server Changed",
-        "The selected server is now active. Geometry Dash will restart to load its separate save files.",
-        "Restart"
-    )->show();
+            if (result.isErr()) {
+                FLAlertLayer::create(
+                    "Switch Failed",
+                    result.unwrapErr().c_str(),
+                    "OK"
+                )->show();
+                return;
+            }
 
-    utils::game::restart(true);
+            log::info(
+                "[NeoGDPSwitcher] Switching to server: {}",
+                selectedID
+            );
+
+            utils::game::restart(true);
+        }
+    );
 }

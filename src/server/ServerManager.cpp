@@ -23,19 +23,31 @@ void ServerManager::initialize() {
     }
     else {
         log::warn(
-            "Initializing default server profiles: {}",
+            "[NeoGDPSwitcher] Creating default profiles: {}",
             loaded.unwrapErr()
         );
 
-        m_servers = {
+        m_servers.clear();
+        m_activeServer = "geometrydash";
+    }
+
+    // Ensure the built-in Geometry Dash profile exists.
+    auto geometryDash = findServer("geometrydash");
+
+    if (!geometryDash) {
+        m_servers.insert(
+            m_servers.begin(),
             {
                 "geometrydash",
                 "Geometry Dash",
                 "https://boomlings.com/database/",
                 true
             }
-        };
+        );
+    }
 
+    // Validate active profile.
+    if (!findServer(m_activeServer)) {
         m_activeServer = "geometrydash";
     }
 
@@ -43,10 +55,15 @@ void ServerManager::initialize() {
 
     if (result.isErr()) {
         log::error(
-            "Server storage initialization failed: {}",
+            "[NeoGDPSwitcher] Initialization failed: {}",
             result.unwrapErr()
         );
     }
+
+    log::info(
+        "[NeoGDPSwitcher] Active server: {}",
+        m_activeServer
+    );
 }
 
 const std::vector<ServerProfile>&
@@ -271,9 +288,26 @@ geode::Result<> ServerManager::updateServer(
 }
 
 asp::fs::Path ServerManager::getActiveProfileDirectory() const {
+    auto const* server = getActiveServer();
+
+    if (!server || server->isBuiltin) {
+        return {};
+    }
+
     return neo::storage::ServerStorage::getProfileDirectory(
+        server->id
+    );
+ }
+
+asp::fs::Path ServerManager::getActiveGameManagerPath() const {
+    return neo::storage::ServerStorage::getGameManagerPath(
         m_activeServer
     );
  }
 
+asp::fs::Path ServerManager::getActiveLocalLevelsPath() const {
+    return neo::storage::ServerStorage::getLocalLevelsPath(
+        m_activeServer
+    );
+ }
 }

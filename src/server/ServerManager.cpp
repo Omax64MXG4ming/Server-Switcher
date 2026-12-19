@@ -274,12 +274,6 @@ asp::fs::Path ServerManager::getActiveProfileDirectory() const {
     return neo::storage::ServerStorage::getProfileDirectory(
         m_activeServer
     );
-}
-
-asp::fs::Path ServerManager::getActiveProfileDirectory() const {
-    return neo::storage::ServerStorage::getProfileDirectory(
-        m_activeServer
-    );
  }
 
 }

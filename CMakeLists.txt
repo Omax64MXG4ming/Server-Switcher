@@ -17,6 +17,11 @@ add_subdirectory(
 
 file(GLOB_RECURSE SOURCES CONFIGURE_DEPENDS
     src/*.cpp
+    src/storage/*.cpp
+    src/server/*.cpp
+    src/hooks/*.cpp
+    src/network/*.cpp
+    src/ui/*.cpp
 )
 
 add_library(${PROJECT_NAME} SHARED ${SOURCES})

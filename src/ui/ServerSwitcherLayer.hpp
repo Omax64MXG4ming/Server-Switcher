@@ -31,4 +31,4 @@ protected:
 
 public:
     static ServerSwitcherLayer* create();
-}
+};

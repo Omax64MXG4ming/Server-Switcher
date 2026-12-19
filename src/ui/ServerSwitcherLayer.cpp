@@ -389,5 +389,5 @@ void ServerSwitcherLayer::onSwitchServer(CCObject*) {
         "Restart"
     )->show();
 
-    utils::game::restart();
+    utils::game::restart(true);
 }

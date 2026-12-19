@@ -270,4 +270,10 @@ geode::Result<> ServerManager::updateServer(
     return persist();
 }
 
+asp::fs::Path ServerManager::getActiveProfileDirectory() const {
+    return neo::storage::ServerStorage::getProfileDirectory(
+        m_activeServer
+    );
+}
+
 }

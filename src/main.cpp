@@ -44,15 +44,3 @@ class $modify(NeoGDPSwitcherMenuLayer, MenuLayer) {
         }
     }
 };
-
-$on_mod(Loaded) {
-    auto result =
-        neo::server::ServerManager::get().initialize();
-
-    if (result.isErr()) {
-        log::error(
-            "[NeoGDPSwitcher] Initialization failed: {}",
-            result.unwrapErr()
-        );
-    }
-}

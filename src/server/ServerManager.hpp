@@ -30,7 +30,8 @@ public:
 
     const std::vector<ServerProfile>& getServers() const;
 
-    asp::fs::Path getActiveProfileDirectory() const;
+    asp::fs::Path getActiveGameManagerPath() const;
+    asp::fs::Path getActiveLocalLevelsPath() const;
 
     const ServerProfile* getActiveServer() const;
 

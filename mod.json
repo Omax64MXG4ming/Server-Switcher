@@ -8,6 +8,6 @@
     "name": "GDPS Switcher",
     "version": "1.0.0",
     "developer": "Omar Studios",
-    "description": "Independent Geometry Dash server switcher.",
+    "description": "Independent Geometry Dash server switcher with custom save data",
     "early-load": true
 }

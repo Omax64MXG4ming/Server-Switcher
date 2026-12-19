@@ -43,6 +43,12 @@ public:
         const std::string& databaseURL
     );
 
+geode::Result<> updateServer(
+    const std::string& id,
+    const std::string& name,
+    const std::string& databaseURL
+);
+
     geode::Result<> setActiveServer(
         const std::string& id
     );

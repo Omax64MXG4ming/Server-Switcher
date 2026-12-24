@@ -40,9 +40,13 @@ bool ServerSwitcherLayer::init() {
 
     m_mainLayer->addChild(description);
 
-    // Server list
-    refreshServers();
+// Restore the currently active server as the selected profile.
+auto& manager = neo::server::ServerManager::get();
 
+m_selectedServer = manager.getActiveServerID();
+
+// Server list
+refreshServers();
     // Name input
     m_nameInput = TextInput::create(
         300.f,
@@ -69,6 +73,9 @@ bool ServerSwitcherLayer::init() {
 
     m_mainLayer->addChild(m_urlInput);
 
+    // Load the selected server information.
+    loadSelectedServer();
+    
     // Buttons
     auto menu = CCMenu::create();
     menu->setPosition({ 0.f, 0.f });

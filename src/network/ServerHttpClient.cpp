@@ -44,9 +44,7 @@ std::string ServerHttpClient::rewriteURL(
         const std::string base(prefix);
 
         if (originalURL.starts_with(base)) {
-            auto endpoint = originalURL.substr(
-                base.size()
-            );
+            auto endpoint = originalURL.substr(base.size());
 
             return server->databaseURL + endpoint;
         }
@@ -58,61 +56,28 @@ std::string ServerHttpClient::rewriteURL(
 }
 
 // HTTP interception
+class $modify(NeoGDPSwitcherHttpClient, CCHttpClient) {
 
-void neoServerSwitcherSend(
-    cocos2d::extension::CCHttpClient* self,
-    cocos2d::extension::CCHttpRequest* request
-) {
-    if (!request) {
-        self->send(request);
-        return;
+    void send(CCHttpRequest* request) {
+        if (request) {
+            const std::string originalURL = request->getUrl();
+
+            const std::string newURL =
+                neo::network::ServerHttpClient::rewriteURL(
+                    originalURL
+                );
+
+            if (newURL != originalURL) {
+                log::info(
+                    "[NeoGDPSwitcher] HTTP: {} -> {}",
+                    originalURL,
+                    newURL
+                );
+
+                request->setUrl(newURL.c_str());
+            }
+        }
+
+        CCHttpClient::send(request);
     }
-
-    const std::string originalURL = request->getUrl();
-
-    const std::string newURL =
-        neo::network::ServerHttpClient::rewriteURL(
-            originalURL
-        );
-
-    if (newURL != originalURL) {
-        log::info(
-            "[ServerSwitcher] {} -> {}",
-            originalURL,
-            newURL
-        );
-
-        request->setUrl(newURL.c_str());
-    }
-
-    self->send(request);
-}
-
-$execute {
-    auto result = Mod::get()->hook(
-        reinterpret_cast<void*>(
-            geode::addresser::getNonVirtual(
-                geode::modifier::Resolve<
-                    cocos2d::extension::CCHttpRequest*
-                >::func(
-                    &cocos2d::extension::CCHttpClient::send
-                )
-            )
-        ),
-        &neoServerSwitcherSend,
-        "cocos2d::extension::CCHttpClient::send",
-        tulip::hook::TulipConvention::Thiscall
-    );
-
-    if (result.isErr()) {
-        log::error(
-            "[ServerSwitcher] HTTP hook failed: {}",
-            result.unwrapErr()
-        );
-    }
-    else {
-        log::info(
-            "[ServerSwitcher] HTTP hook installed"
-        );
-    }
-}
+};

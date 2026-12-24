@@ -6,6 +6,17 @@
 
 using namespace geode::prelude;
 
+$on_mod(Loaded) {
+    log::info("[NeoGDPSwitcher] Loading server configuration...");
+
+    neo::server::ServerManager::get().initialize();
+
+    log::info(
+        "[NeoGDPSwitcher] Loaded active server: {}",
+        neo::server::ServerManager::get().getActiveServerID()
+    );
+}
+
 // Initialize server configuration when the mod loads.
 $on_mod(Loaded) {
     neo::server::ServerManager::get().initialize();

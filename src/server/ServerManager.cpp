@@ -225,19 +225,22 @@ geode::Result<> ServerManager::removeServer(
         return Err("Cannot remove the default server");
     }
 
-    if (m_activeServer == id) {
-        m_activeServer = "geometrydash";
-    }
+std::string previousActive = m_activeServer;
 
-    ServerProfile removed = *it;
-    m_servers.erase(it);
+if (m_activeServer == id) {
+    m_activeServer = "geometrydash";
+}
 
-    auto result = persist();
+ServerProfile removed = *it;
+m_servers.erase(it);
 
-    if (result.isErr()) {
-        m_servers.push_back(std::move(removed));
-        return result;
-    }
+auto result = persist();
+
+if (result.isErr()) {
+    m_servers.push_back(std::move(removed));
+    m_activeServer = previousActive;
+    return result;
+}
 
     // Profile files are intentionally preserved.
     // This avoids accidental deletion of user data.

@@ -14,7 +14,7 @@ protected:
     TextInput* m_urlInput = nullptr;
 
     CCMenu* m_serverMenu = nullptr;
-
+    CCMenu* m_switchMenu = nullptr;
     std::string m_selectedServer;
 
     bool init() override;
@@ -22,9 +22,8 @@ protected:
     void refreshServers();
     void selectServer(const std::string& id);
     void loadSelectedServer();
-  void clearSelectedServer();
-  void updateSwitchButton();
-
+void clearSelectedServer();
+void updateSwitchButton();
     void onSelectServer(CCObject* sender);
     void onAddServer(CCObject*);
     void onSaveServer(CCObject*);

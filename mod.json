@@ -5,7 +5,7 @@
         "android": "2.2091"
     },
     "id": "omarstudios.neo-gdps-switcher",
-    "name": "GDPS Switcher",
+    "name": "Servers Switcher",
     "version": "1.0.0",
     "developer": "Omar Studios",
     "description": "Independent Geometry Dash server switcher with custom save data",

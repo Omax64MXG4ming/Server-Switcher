@@ -1,7 +1,5 @@
 cmake_minimum_required(VERSION 3.21)
-
-project(NeoGDPSwitcher VERSION 1.0.0)
-
+project(GDReplayStudio VERSION 1.0.0)
 set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
@@ -17,10 +15,10 @@ add_subdirectory(
 
 file(GLOB_RECURSE SOURCES CONFIGURE_DEPENDS
     src/*.cpp
+    src/core/*.cpp
+    src/tracking/*.cpp
+    src/analytics/*.cpp
     src/storage/*.cpp
-    src/server/*.cpp
-    src/hooks/*.cpp
-    src/network/*.cpp
     src/ui/*.cpp
 )
 

@@ -22,6 +22,8 @@ protected:
     void refreshServers();
     void selectServer(const std::string& id);
     void loadSelectedServer();
+  void clearSelectedServer();
+  void updateSwitchButton();
 
     void onSelectServer(CCObject* sender);
     void onAddServer(CCObject*);

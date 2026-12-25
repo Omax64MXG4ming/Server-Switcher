@@ -41,11 +41,7 @@ bool ServerSwitcherLayer::init() {
     m_mainLayer->addChild(description);
 
 // Restore the currently active server as the selected profile.
-auto& manager = neo::server::ServerManager::get();
-
-m_selectedServer = manager.getActiveServerID();
-
-// Server list
+m_selectedServer.clear();
 refreshServers();
     // Name input
     m_nameInput = TextInput::create(
@@ -72,16 +68,13 @@ refreshServers();
     });
 
     m_mainLayer->addChild(m_urlInput);
-
-    // Load the selected server information.
-    loadSelectedServer();
     
     // Buttons
     auto menu = CCMenu::create();
     menu->setPosition({ 0.f, 0.f });
 
     auto addButton = CCMenuItemSpriteExtra::create(
-        ButtonSprite::create("Add", "bigFont.fnt", "GJ_button_01.png", 0.7f),
+        ButtonSprite::create("Add", "bigFont.fnt", "GJ_button_01.png", 0.6f),
         this,
         menu_selector(ServerSwitcherLayer::onAddServer)
     );
@@ -94,7 +87,7 @@ refreshServers();
     menu->addChild(addButton);
 
     auto saveButton = CCMenuItemSpriteExtra::create(
-        ButtonSprite::create("Save", "bigFont.fnt", "GJ_button_05.png", 0.7f),
+        ButtonSprite::create("Save", "bigFont.fnt", "GJ_button_05.png", 0.6f),
         this,
         menu_selector(ServerSwitcherLayer::onSaveServer)
     );
@@ -107,7 +100,7 @@ refreshServers();
     menu->addChild(saveButton);
 
     auto deleteButton = CCMenuItemSpriteExtra::create(
-        ButtonSprite::create("Delete", "bigFont.fnt", "GJ_button_06.png", 0.7f),
+        ButtonSprite::create("Delete", "bigFont.fnt", "GJ_button_06.png", 0.6f),
         this,
         menu_selector(ServerSwitcherLayer::onDeleteServer)
     );
@@ -122,28 +115,32 @@ refreshServers();
     m_mainLayer->addChild(menu);
 
     // Switch and restart
-    auto switchMenu = CCMenu::create();
-    switchMenu->setPosition({ 0.f, 0.f });
+    // Switch and restart
+m_switchMenu = CCMenu::create();
+m_switchMenu->setPosition({ 0.f, 0.f });
 
-    auto switchButton = CCMenuItemSpriteExtra::create(
-        ButtonSprite::create(
-            "Use Selected Server + Restart",
-            "bigFont.fnt",
-            "GJ_button_02.png",
-            0.65f
-        ),
-        this,
-        menu_selector(ServerSwitcherLayer::onSwitchServer)
-    );
+auto switchButton = CCMenuItemSpriteExtra::create(
+    ButtonSprite::create(
+        "Use Selected Server + Restart",
+        "bigFont.fnt",
+        "GJ_button_02.png",
+        0.55f
+    ),
+    this,
+    menu_selector(ServerSwitcherLayer::onSwitchServer)
+);
 
-    switchButton->setPosition({
-        size.width / 2.f,
-        -5.f
-    });
+switchButton->setID("switch-server-button"_spr);
 
-    switchMenu->addChild(switchButton);
-    m_mainLayer->addChild(switchMenu);
+switchButton->setPosition({
+    size.width / 2.f,
+    -5.f
+});
 
+m_switchMenu->addChild(switchButton);
+m_mainLayer->addChild(m_switchMenu);
+
+updateSwitchButton();
     return true;
 }
 
@@ -215,18 +212,49 @@ void ServerSwitcherLayer::refreshServers() {
     }
 }
 
-void ServerSwitcherLayer::onSelectServer(CCObject* sender) {
-    auto button = static_cast<CCNode*>(sender);
-    int index = button->getTag();
+void ServerSwitcherLayer::selectServer(const std::string& id) {
 
-    const auto& servers =
-        neo::server::ServerManager::get().getServers();
-
-    if (index < 0 || index >= static_cast<int>(servers.size())) {
+    // Clicking the already selected server deselects it.
+    if (m_selectedServer == id) {
+        clearSelectedServer();
+        refreshServers();
         return;
     }
 
-    selectServer(servers[index].id);
+    m_selectedServer = id;
+
+    loadSelectedServer();
+    refreshServers();
+    updateSwitchButton();
+}
+
+void ServerSwitcherLayer::clearSelectedServer() {
+    m_selectedServer.clear();
+
+    if (m_nameInput) {
+        m_nameInput->setString("");
+    }
+
+    if (m_urlInput) {
+        m_urlInput->setString("");
+    }
+
+    updateSwitchButton();
+}
+
+void ServerSwitcherLayer::updateSwitchButton() {
+    if (!m_switchMenu) {
+        return;
+    }
+
+    auto activeID =
+        neo::server::ServerManager::get().getActiveServerID();
+
+    bool shouldShow =
+        !m_selectedServer.empty() &&
+        m_selectedServer != activeID;
+
+    m_switchMenu->setVisible(shouldShow);
 }
 
 void ServerSwitcherLayer::selectServer(const std::string& id) {
@@ -238,14 +266,19 @@ void ServerSwitcherLayer::selectServer(const std::string& id) {
 
 void ServerSwitcherLayer::loadSelectedServer() {
     auto server =
-        neo::server::ServerManager::get().findServer(m_selectedServer);
+        neo::server::ServerManager::get().findServer(
+            m_selectedServer
+        );
 
     if (!server) {
+        clearSelectedServer();
         return;
     }
 
     m_nameInput->setString(server->name);
     m_urlInput->setString(server->databaseURL);
+
+    updateSwitchButton();
 }
 
 void ServerSwitcherLayer::onAddServer(CCObject*) {
@@ -270,6 +303,7 @@ void ServerSwitcherLayer::onAddServer(CCObject*) {
 
     m_selectedServer = server.id;
 
+    loadSelectedServer();
     refreshServers();
 
     FLAlertLayer::create(
@@ -314,6 +348,9 @@ void ServerSwitcherLayer::onSaveServer(CCObject*) {
         "The server profile has been saved.",
         "OK"
     )->show();
+
+    loadSelectedServer();
+    refreshServers();
 }
 
 void ServerSwitcherLayer::onDeleteServer(CCObject*) {
@@ -342,13 +379,9 @@ void ServerSwitcherLayer::onDeleteServer(CCObject*) {
         return;
     }
 
-    m_selectedServer.clear();
-
-    m_nameInput->setString("");
-    m_urlInput->setString("");
-
+    clearSelectedServer();
     refreshServers();
-
+    
     FLAlertLayer::create(
         "Server Deleted",
         "The server was removed from the list. Its saved profile data is preserved.",

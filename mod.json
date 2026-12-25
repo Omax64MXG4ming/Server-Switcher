@@ -10,4 +10,9 @@
     "developer": "Omar Studios",
     "description": "Independent Geometry Dash server switcher with custom save data",
     "early-load": true
+    	"tags": [
+		"customization",
+		"online",
+        "gdps"
+	],
 }

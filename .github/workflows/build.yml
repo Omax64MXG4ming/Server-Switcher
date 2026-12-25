@@ -1,5 +1,4 @@
-
-name: Build Neo GDPS Switcher
+name: Build GD Replay Studio
 
 on:
   workflow_dispatch:
@@ -48,7 +47,7 @@ jobs:
           target: ${{ matrix.config.target }}
 
   package:
-    name: Package Neo GDPS Switcher
+    name: Package GD Replay Studio
     runs-on: ubuntu-latest
     needs: build
 
@@ -60,7 +59,7 @@ jobs:
       - name: Upload final mod
         uses: actions/upload-artifact@v7
         with:
-          name: Neo-GDPS-Switcher
+          name: GD-Replay-Studio
           path: ${{ steps.combine.outputs.build-output }}/*.geode
           if-no-files-found: error
           retention-days: 14
